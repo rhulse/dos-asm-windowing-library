@@ -12,6 +12,32 @@ The main reason I have posted this here is for historical reference, but also so
 
 I would be happy to take pull requests for documentation, as it has been many years since a looked at this, and while the individual files have some documentation, I am a but busy these days to trawl through it all.
 
+## Known issues
+
+These were found by reading the source in December 2026. Nothing was assembled or run, so treat them as untested. The code has been left as it was written. It was used in real applications, but these problems could catch out anyone reusing it, and it may need some work before it builds and runs correctly.
+
+### Bugs
+
+- **`WnHideAll` / `WnUnHideAll`** (`WNHIDEAL.ASM`): the loop never moves to the next window, so it does not end if there is a window above the one passed in.
+- **Screen edges** (`VSDISP.ASM`): windows are not clipped. A window that extends past the screen wraps or overwrites other memory.
+- **`WnMake`** (`WNMAKE.ASM`): for windows larger than 80x25, the memory allocated is capped but the stored size is not, so later drawing overruns it.
+- **`WnCls`** (`WNCLS.ASM`): a row count of zero clears 65,536 rows.
+- **`WnChgAttr`** (`CHGATTR.ASM`): a change that runs past the bottom row writes outside the window.
+- **`WnEdit`** (`WNEDIT.ASM`): Delete blanks the character instead of closing the gap, and Enter cuts the text off at the cursor.
+- **`WnActivate`** (`WNACT.ASM`): calls `WnDeactivate`, but the routine is named `WnDeActivate`. A case-sensitive link would fail. `WINDOW.H` has the same mismatch.
+- **BIOS screen mode** (`VSDISP.ASM`): the screen is saved as 79x24 but restored as 80x25, so it comes back skewed.
+
+### Possible problems
+
+- `WnEdit` appears to use Microsoft C character-type flags, while the build files are for Borland C. If so, typing some characters would misbehave.
+- Several drawing routines assume `ES` points at the data segment without setting it.
+
+### Other notes
+
+- `SCRCORE.ASM` it looks like this unfinished work.
+- `DV.ASM` duplicates `DVINIT.ASM`, `DVPAUSE.ASM` and `DVSR.ASM`.
+- `DosGetFreeSpace` (`DOSFREE.ASM`) returns the current drive, not the free space. It is not in any build file either.
+
 ## DOCS
 
 **WnInit**
